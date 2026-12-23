@@ -215,7 +215,7 @@ function showContent() {
   crtContent.setAttribute('aria-label', `${cabinets[active].name} interface`);
   crtContent.hidden = false;
   if (isMerch) { announcement.textContent = 'Merch Shop. Browse products and manage your cart inside the monitor.'; }
-  if (isDemo) { announcement.textContent = 'Demo Arcade. Play Lucid Logic Circuit Control.'; }
+  if (isDemo) { announcement.textContent = 'Demo Arcade. Choose a game.'; }
   if (isComingSoon) { announcement.textContent = 'Coming Soon. Promotional video.'; }
   if (isNewStuff) { showNewStuff(); announcement.textContent = 'New Stuff. Sloths vs Penguins and OmniStash promotional videos. Scroll inside the monitor to watch.'; }
   if (isLinks) { showLinks(); announcement.textContent = 'The Links. Explore the signs.'; }

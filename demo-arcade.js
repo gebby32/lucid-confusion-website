@@ -26,6 +26,12 @@ const games = [
     image: './assets/demo-arcade/confusion-derby.png',
     src: './games/confusion-derby-lucid-raceway/',
   },
+  {
+    id: 'slothball',
+    title: 'SlothBall',
+    image: './assets/demo-arcade/slothball.png',
+    src: './games/slothball/',
+  },
 ];
 
 const selectionPath = '/demo-arcade/view';
@@ -59,6 +65,8 @@ function fitGame() {
 function setExpanded(expanded) {
   crtContent.classList.toggle('demo-game-expanded', expanded);
   panel.querySelector('.demo-game-player')?.classList.toggle('expanded', expanded);
+  // The toolbar button that changed the view is now hidden.
+  activeFrame?.contentWindow.focus();
   requestAnimationFrame(fitGame);
 }
 
@@ -93,11 +101,6 @@ function showGameSelection() {
     grid.append(tile);
   }
 
-  const comingSoon = document.createElement('div');
-  comingSoon.className = 'demo-game-tile demo-coming-soon';
-  comingSoon.setAttribute('aria-label', 'Coming Soon');
-  comingSoon.innerHTML = '<span>COMING</span><strong>SOON</strong>';
-  grid.append(comingSoon);
   panel.append(grid);
   grid.querySelector('button')?.focus({ preventScroll: true });
 }
@@ -107,6 +110,7 @@ function launchGame(game) {
   activeGame = game;
   const player = document.createElement('div');
   player.className = 'demo-game-player';
+  player.dataset.game = game.id;
 
   const toolbar = document.createElement('div');
   toolbar.className = 'demo-game-toolbar';

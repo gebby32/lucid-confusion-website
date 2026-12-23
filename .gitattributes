@@ -4,3 +4,4 @@
 assets/handhelds/**/index.html -text
 assets/retro-arcade/games/** -text
 games/lucid-logic/** -text
+games/slothball/index.html -text

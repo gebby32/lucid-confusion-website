@@ -320,6 +320,21 @@ export const routes = {
     "demoExpanded": true,
     "title": "Confusion Derby: Lucid Raceway"
   },
+  "/demo-arcade/view/slothball": {
+    "parent": "/demo-arcade/view",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "slothball",
+    "title": "SlothBall"
+  },
+  "/demo-arcade/view/slothball/fullscreen": {
+    "parent": "/demo-arcade/view/slothball",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "slothball",
+    "demoExpanded": true,
+    "title": "SlothBall"
+  },
   "/merch-shop": {
     "parent": "/",
     "index": 4,
