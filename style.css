@@ -30,8 +30,10 @@ body { background: #10091a; color: #f7efff; font-family: Arial, sans-serif; }
 #crt-content #about-story .about-slogan { font-weight: 700; margin-bottom: 0; }
 #about-story:focus { outline: none; }
 #demo-arcade-panel { position: absolute; inset: 12% 6% 18%; overflow: hidden; pointer-events: auto; background: #000; container-type: size; }
-.demo-game-grid { --demo-gap: clamp(4px, 1.2cqh, 10px); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(calc(100cqw - 12px), calc(133.333cqh - 20px)); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--demo-gap); }
-.demo-game-tile { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 1px solid #6cff9a99; border-radius: clamp(2px, .6cqh, 6px); background: #09060f; color: #8dffca; box-shadow: inset 0 0 12px #000, 0 0 8px #39ff6a33; }
+/* Three landscape games above a centered pair of square pinball posters. */
+.demo-game-grid { --demo-gap: clamp(4px, 1.8cqh, 12px); position: absolute; inset: var(--demo-gap); display: flex; flex-wrap: wrap; place-content: center; gap: var(--demo-gap); }
+.demo-game-tile { position: relative; flex: 0 0 calc(33.333% - var(--demo-gap)); aspect-ratio: 4 / 3; min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 1px solid #6cff9a99; border-radius: clamp(2px, .6cqh, 6px); background: #09060f; color: #8dffca; box-shadow: inset 0 0 12px #000, 0 0 8px #39ff6a33; }
+.demo-game-tile.pinball { aspect-ratio: 1; }
 button.demo-game-tile { cursor: pointer; }
 button.demo-game-tile:hover, button.demo-game-tile:focus-visible { border-color: #d58cff; box-shadow: inset 0 0 12px #000, 0 0 12px #b94dff99; }
 .demo-game-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -52,8 +54,8 @@ body:has(#crt-content.demo-game-expanded) .site-footer { display: none; }
 .demo-game-player.expanded .demo-image-button { pointer-events: auto; }
 .demo-game-player.expanded .demo-games-back, .demo-game-player.expanded .demo-game-expand { display: none; }
 .demo-game-player.expanded .demo-game-collapse { display: block; width: clamp(96px, 18vw, 210px); flex-basis: auto; }
-/* SlothBall displays its score in the top left. */
-.demo-game-player[data-game="slothball"] .demo-game-collapse { margin-left: auto; }
+/* Keep Back clear of the pinball score display in the top left. */
+.demo-game-player.pinball .demo-game-collapse { margin-left: auto; }
 .demo-game-player.expanded .demo-game-viewport { position: absolute; inset: 0; }
 #new-stuff-panel { position: absolute; inset: 12% 6% 18%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; pointer-events: auto; padding: clamp(12px, 1.5vw, 20px); background: #000; color: #39ff6a; font-family: VT323, "Share Tech Mono", "IBM Plex Mono", monospace; scrollbar-width: thin; scrollbar-color: #39ff6a66 #000; }
 #new-stuff-panel article + article { margin-top: clamp(32px, 4vw, 48px); }

@@ -335,6 +335,21 @@ export const routes = {
     "demoExpanded": true,
     "title": "SlothBall"
   },
+  "/demo-arcade/view/america-park": {
+    "parent": "/demo-arcade/view",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "america-park",
+    "title": "America Park Pinball"
+  },
+  "/demo-arcade/view/america-park/fullscreen": {
+    "parent": "/demo-arcade/view/america-park",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "america-park",
+    "demoExpanded": true,
+    "title": "America Park Pinball"
+  },
   "/merch-shop": {
     "parent": "/",
     "index": 4,

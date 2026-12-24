@@ -1,0 +1,116 @@
+// Run with the site's verification server, or set PREVIEW_URL for a deployed build.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const { chromium } = require('playwright');
+
+const base = (process.env.PREVIEW_URL || 'http://127.0.0.1:8771').replace(/\/$/, '');
+const output = process.env.VERIFICATION_OUTPUT;
+const menu = '/demo-arcade/view/';
+const tables = [
+  { id: 'america-park', title: 'America Park Pinball', state: '__ap' },
+  { id: 'slothball', title: 'SlothBall', state: '__sb' },
+];
+
+async function check(page) {
+  const errors = [], loads = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('response', response => {
+    if (response.status() >= 400) errors.push(response.status() + ' ' + response.url());
+  });
+  page.on('request', request => {
+    if (request.resourceType() === 'document' && request.url().startsWith(base + '/games/')) loads.push(request.url());
+  });
+  page.setDefaultTimeout(60000);
+  const route = pathname => page.waitForFunction(p => location.pathname === p && document.documentElement.dataset.routing === 'ready', pathname);
+  const screenshot = name => output && page.screenshot({ path: path.join(output, name + '.png') });
+  const frame = page.locator('#demo-arcade-panel iframe');
+  const tiles = page.locator('button.demo-game-tile');
+  await page.goto(base + menu);
+  await route(menu);
+  assert.equal(await tiles.count(), 5);
+  await tiles.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+  for (const [width, height] of [[390, 844], [844, 390], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    const boxes = await tiles.evaluateAll(items => items.map(tile => {
+      const rect = tile.getBoundingClientRect();
+      const panel = tile.closest('#demo-arcade-panel').getBoundingClientRect();
+      const img = tile.querySelector('img');
+      return {
+        x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+        visible: rect.left >= panel.left && rect.right <= panel.right && rect.top >= panel.top && rect.bottom <= panel.bottom,
+        aspect: img.naturalWidth / img.naturalHeight,
+      };
+    }));
+    for (const box of boxes) {
+      assert(box.visible && box.height >= 44);
+      assert(Math.abs(box.width / box.height - box.aspect) < 0.02, 'Tile fits poster');
+    }
+    assert.equal(boxes[0].y, boxes[2].y);
+    assert.equal(boxes[3].y, boxes[4].y);
+    assert(boxes[3].y > boxes[0].y + boxes[0].height);
+    assert(Math.abs(boxes[3].x + boxes[4].x + boxes[4].width - width) < 1, 'Pinball row centered');
+    await screenshot('demo-arcade-' + width);
+    console.log('Five tiles fit at', width, height);
+  }
+  assert.deepEqual(loads, [], 'Game files load only on selection');
+
+  for (const { id, title, state } of tables) {
+    const url = menu + id + '/';
+    for (const entry of [url, url + 'fullscreen/']) {
+      const response = await page.request.get(base + entry);
+      assert.equal(response.status(), 200);
+      assert.match(await response.text(), /route-bootstrap\.js/);
+    }
+    await page.getByRole('button', { name: 'Play ' + title, exact: true }).click();
+    await route(url);
+    const game = await (await frame.elementHandle()).contentFrame();
+    await game.waitForURL(base + '/games/' + id + '/');
+    await game.waitForFunction(() => window.__ready && !document.querySelector('#load'), null, { polling: 200 });
+    assert(await game.evaluate(() => document.hasFocus()));
+    await screenshot(id + '-cabinet');
+    await page.keyboard.press('Enter');
+    await game.waitForFunction(key => window[key].game.mode === 'play', state);
+    if (id === 'america-park') {
+      for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
+      assert.equal(await game.evaluate(() => window.__ap.game.players.length), 4);
+    }
+    await page.locator('.demo-game-expand').click();
+    await route(url + 'fullscreen/');
+    await game.waitForFunction(() => innerWidth === 1440 && innerHeight === 900 && document.hasFocus());
+    const back = page.locator('.demo-game-collapse');
+    const score = await game.locator('#dmd').boundingBox();
+    assert((await back.boundingBox()).x > score.x + score.width, 'Back clears score');
+    await page.keyboard.down('Space');
+    await game.waitForFunction(key => window[key].world.plunger.pull > 0.6, state, { timeout: 10000 });
+    await page.keyboard.up('Space');
+    await game.waitForFunction(key => window[key].world.balls.some(ball => !ball.held && ball.y > 300), state, { timeout: 10000 });
+    for (const [index, key] of ['ArrowLeft', 'ArrowRight'].entries()) {
+      await page.keyboard.down(key);
+      assert(await game.evaluate(([s, i]) => window[s].world.flippers[i].on, [state, index]));
+      await page.keyboard.up(key);
+    }
+    await screenshot(id + '-fullscreen');
+    await back.click();
+    await route(url);
+    assert(await game.evaluate(key => document.hasFocus() && window[key].game.mode === 'play', state));
+    assert.equal(loads.filter(load => load === game.url()).length, 1);
+    await page.locator('.demo-games-back').click();
+    await route(menu);
+    assert.equal(await frame.count(), 0);
+    assert.equal(await tiles.count(), 5);
+    console.log(title, 'passed start, fullscreen, launch, flippers, collapse, return');
+  }
+  assert.deepEqual(errors, []);
+}
+
+(async () => {
+  if (output) fs.mkdirSync(output, { recursive: true });
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true, args: ['--mute-audio'] });
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    await check(page);
+  } finally {
+    await browser.close();
+  }
+})().catch(e => { console.error(e); process.exitCode = 1; });

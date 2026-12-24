@@ -31,6 +31,14 @@ const games = [
     title: 'SlothBall',
     image: './assets/demo-arcade/slothball.png',
     src: './games/slothball/',
+    pinball: true,
+  },
+  {
+    id: 'america-park',
+    title: 'America Park Pinball',
+    image: './assets/demo-arcade/america-park.jpeg',
+    src: './games/america-park/',
+    pinball: true,
   },
 ];
 
@@ -91,6 +99,7 @@ function showGameSelection() {
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'demo-game-tile';
+    if (game.pinball) tile.classList.add('pinball');
     tile.setAttribute('aria-label', `Play ${game.title}`);
     const image = document.createElement('img');
     image.src = game.image;
@@ -110,7 +119,7 @@ function launchGame(game) {
   activeGame = game;
   const player = document.createElement('div');
   player.className = 'demo-game-player';
-  player.dataset.game = game.id;
+  if (game.pinball) player.classList.add('pinball');
 
   const toolbar = document.createElement('div');
   toolbar.className = 'demo-game-toolbar';
