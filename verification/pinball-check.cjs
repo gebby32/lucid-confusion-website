@@ -81,14 +81,31 @@ async function check(page) {
     const back = page.locator('.demo-game-collapse');
     const score = await game.locator('#dmd').boundingBox();
     assert((await back.boundingBox()).x > score.x + score.width, 'Back clears score');
+    await page.keyboard.press('Escape');
+    const fps = game.locator('#fpsSel');
+    await fps.waitFor();
+    const original = await fps.inputValue();
+    for (const mode of ['balanced', 'saver', 'max']) {
+      await fps.selectOption(mode);
+      assert.equal(await game.evaluate(key => window[key].cfg.fps, state), mode);
+    }
+    await fps.selectOption(original);
+    await game.getByRole('button', { name: 'Resume' }).click();
+    await fps.waitFor({ state: 'hidden' });
     await page.keyboard.down('Space');
     await game.waitForFunction(key => window[key].world.plunger.pull > 0.6, state, { timeout: 10000 });
     await page.keyboard.up('Space');
     await game.waitForFunction(key => window[key].world.balls.some(ball => !ball.held && ball.y > 300), state, { timeout: 10000 });
     for (const [index, key] of ['ArrowLeft', 'ArrowRight'].entries()) {
+      // The physics loop consumes queued inputs and holds short presses for at least 25 ms.
+      const waitForFlipper = on => game.waitForFunction(
+        ([s, i, expected]) => window[s].world.flippers[i].on === expected,
+        [state, index, on], { timeout: 5000 },
+      );
       await page.keyboard.down(key);
-      assert(await game.evaluate(([s, i]) => window[s].world.flippers[i].on, [state, index]));
+      await waitForFlipper(true);
       await page.keyboard.up(key);
+      await waitForFlipper(false);
     }
     await screenshot(id + '-fullscreen');
     await back.click();
@@ -99,7 +116,7 @@ async function check(page) {
     await route(menu);
     assert.equal(await frame.count(), 0);
     assert.equal(await tiles.count(), 5);
-    console.log(title, 'passed start, fullscreen, launch, flippers, collapse, return');
+    console.log(title, 'passed start, fullscreen, frame rate, resume, launch, flippers, collapse, return');
   }
   assert.deepEqual(errors, []);
 }
