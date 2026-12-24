@@ -81,6 +81,8 @@ async function check(page) {
     const back = page.locator('.demo-game-collapse');
     const score = await game.locator('#dmd').boundingBox();
     assert((await back.boundingBox()).x > score.x + score.width, 'Back clears score');
+    const settings = game.locator('#menu');
+    assert(await settings.isHidden(), 'Expanding the table should not pause play');
     await page.keyboard.press('Escape');
     const fps = game.locator('#fpsSel');
     await fps.waitFor();
@@ -111,6 +113,9 @@ async function check(page) {
     await back.click();
     await route(url);
     assert(await game.evaluate(key => document.hasFocus() && window[key].game.mode === 'play', state));
+    assert(await settings.isHidden(), 'Collapsing the table should not pause play');
+    await page.locator('.demo-games-back').focus();
+    await settings.waitFor({ state: 'visible', timeout: 5000 });
     assert.equal(loads.filter(load => load === game.url()).length, 1);
     await page.locator('.demo-games-back').click();
     await route(menu);

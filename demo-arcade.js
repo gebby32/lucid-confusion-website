@@ -141,6 +141,14 @@ function launchGame(game) {
     './assets/demo-arcade/back.png',
     () => routeBack(gamePath(game)),
   );
+  if (game.pinball) {
+    // The tables pause on blur. Keep focus in the game when resizing it.
+    for (const button of [expand, collapse]) {
+      button.addEventListener('mousedown', event => {
+        if (event.button === 0 && document.activeElement === activeFrame) event.preventDefault();
+      });
+    }
+  }
   toolbar.append(backToGames, expand, collapse);
 
   activeViewport = document.createElement('div');
