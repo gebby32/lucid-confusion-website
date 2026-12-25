@@ -17,6 +17,7 @@ for (const [index, title] of cabinets.entries()) {
       { id: 'confusion-derby-lucid-raceway', title: 'Confusion Derby: Lucid Raceway' },
       { id: 'slothball', title: 'SlothBall' },
       { id: 'america-park', title: 'America Park Pinball' },
+      { id: 'the-atoms-family', title: 'The Atoms Family Pinball' },
     ]) {
       const destination = content + '/' + game.id;
       routes[destination] = { parent: content, index, view: 'crt', demoGame: game.id, title: game.title };

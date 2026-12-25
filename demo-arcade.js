@@ -40,6 +40,13 @@ const games = [
     src: './games/america-park/',
     pinball: true,
   },
+  {
+    id: 'the-atoms-family',
+    title: 'The Atoms Family Pinball',
+    image: './assets/demo-arcade/the-atoms-family.png',
+    src: './games/the-atoms-family/',
+    pinball: true,
+  },
 ];
 
 const selectionPath = '/demo-arcade/view';

@@ -8,7 +8,8 @@ const base = (process.env.PREVIEW_URL || 'http://127.0.0.1:8771').replace(/\/$/,
 const output = process.env.VERIFICATION_OUTPUT;
 const menu = '/demo-arcade/view/';
 const tables = [
-  { id: 'america-park', title: 'America Park Pinball', state: '__ap' },
+  { id: 'the-atoms-family', title: 'The Atoms Family Pinball', state: '__atoms', players: 4 },
+  { id: 'america-park', title: 'America Park Pinball', state: '__ap', players: 4 },
   { id: 'slothball', title: 'SlothBall', state: '__sb' },
 ];
 
@@ -28,7 +29,7 @@ async function check(page) {
   const tiles = page.locator('button.demo-game-tile');
   await page.goto(base + menu);
   await route(menu);
-  assert.equal(await tiles.count(), 5);
+  assert.equal(await tiles.count(), 6);
   await tiles.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
   for (const [width, height] of [[390, 844], [844, 390], [1440, 900]]) {
     await page.setViewportSize({ width, height });
@@ -46,16 +47,19 @@ async function check(page) {
       assert(box.visible && box.height >= 44);
       assert(Math.abs(box.width / box.height - box.aspect) < 0.02, 'Tile fits poster');
     }
-    assert.equal(boxes[0].y, boxes[2].y);
-    assert.equal(boxes[3].y, boxes[4].y);
+    for (let column = 0; column < 3; column++) {
+      assert.equal(boxes[column].y, boxes[0].y);
+      assert.equal(boxes[column + 3].y, boxes[3].y);
+      assert.equal(boxes[column].x, boxes[column + 3].x);
+    }
     assert(boxes[3].y > boxes[0].y + boxes[0].height);
-    assert(Math.abs(boxes[3].x + boxes[4].x + boxes[4].width - width) < 1, 'Pinball row centered');
+    assert(Math.abs(boxes[3].x + boxes[5].x + boxes[5].width - width) < 1, 'Pinball row centered');
     await screenshot('demo-arcade-' + width);
-    console.log('Five tiles fit at', width, height);
+    console.log('Six tiles fit at', width, height);
   }
   assert.deepEqual(loads, [], 'Game files load only on selection');
 
-  for (const { id, title, state } of tables) {
+  for (const { id, title, state, players } of tables) {
     const url = menu + id + '/';
     for (const entry of [url, url + 'fullscreen/']) {
       const response = await page.request.get(base + entry);
@@ -71,9 +75,9 @@ async function check(page) {
     await screenshot(id + '-cabinet');
     await page.keyboard.press('Enter');
     await game.waitForFunction(key => window[key].game.mode === 'play', state);
-    if (id === 'america-park') {
-      for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
-      assert.equal(await game.evaluate(() => window.__ap.game.players.length), 4);
+    if (players) {
+      for (let i = 1; i < players; i++) await page.keyboard.press('Enter');
+      assert.equal(await game.evaluate(key => window[key].game.players.length, state), players);
     }
     await page.locator('.demo-game-expand').click();
     await route(url + 'fullscreen/');
@@ -120,7 +124,7 @@ async function check(page) {
     await page.locator('.demo-games-back').click();
     await route(menu);
     assert.equal(await frame.count(), 0);
-    assert.equal(await tiles.count(), 5);
+    assert.equal(await tiles.count(), 6);
     console.log(title, 'passed start, fullscreen, frame rate, resume, launch, flippers, collapse, return');
   }
   assert.deepEqual(errors, []);

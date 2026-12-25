@@ -30,7 +30,7 @@ body { background: #10091a; color: #f7efff; font-family: Arial, sans-serif; }
 #crt-content #about-story .about-slogan { font-weight: 700; margin-bottom: 0; }
 #about-story:focus { outline: none; }
 #demo-arcade-panel { position: absolute; inset: 12% 6% 18%; overflow: hidden; pointer-events: auto; background: #000; container-type: size; }
-/* Three landscape games above a centered pair of square pinball posters. */
+/* Three landscape games above a row of square pinball posters. */
 .demo-game-grid { --demo-gap: clamp(4px, 1.8cqh, 12px); position: absolute; inset: var(--demo-gap); display: flex; flex-wrap: wrap; place-content: center; gap: var(--demo-gap); }
 .demo-game-tile { position: relative; flex: 0 0 calc(33.333% - var(--demo-gap)); aspect-ratio: 4 / 3; min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 1px solid #6cff9a99; border-radius: clamp(2px, .6cqh, 6px); background: #09060f; color: #8dffca; box-shadow: inset 0 0 12px #000, 0 0 8px #39ff6a33; }
 .demo-game-tile.pinball { aspect-ratio: 1; }

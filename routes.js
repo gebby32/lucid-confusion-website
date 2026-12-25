@@ -350,6 +350,21 @@ export const routes = {
     "demoExpanded": true,
     "title": "America Park Pinball"
   },
+  "/demo-arcade/view/the-atoms-family": {
+    "parent": "/demo-arcade/view",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "the-atoms-family",
+    "title": "The Atoms Family Pinball"
+  },
+  "/demo-arcade/view/the-atoms-family/fullscreen": {
+    "parent": "/demo-arcade/view/the-atoms-family",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "the-atoms-family",
+    "demoExpanded": true,
+    "title": "The Atoms Family Pinball"
+  },
   "/merch-shop": {
     "parent": "/",
     "index": 4,
