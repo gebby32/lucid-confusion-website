@@ -8,6 +8,7 @@ const base = (process.env.PREVIEW_URL || 'http://127.0.0.1:8771').replace(/\/$/,
 const output = process.env.VERIFICATION_OUTPUT;
 const menu = '/demo-arcade/view/';
 const tables = [
+  { id: 'world-pup-soccer-1994', title: 'World Pup Soccer 1994', state: '__pup', players: 4 },
   { id: 'the-atoms-family', title: 'The Atoms Family Pinball', state: '__atoms', players: 4 },
   { id: 'america-park', title: 'America Park Pinball', state: '__ap', players: 4 },
   { id: 'slothball', title: 'SlothBall', state: '__sb' },
@@ -29,7 +30,8 @@ async function check(page) {
   const tiles = page.locator('button.demo-game-tile');
   await page.goto(base + menu);
   await route(menu);
-  assert.equal(await tiles.count(), 6);
+  const tileCount = 3 + tables.length;
+  assert.equal(await tiles.count(), tileCount);
   await tiles.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
   for (const [width, height] of [[390, 844], [844, 390], [1440, 900]]) {
     await page.setViewportSize({ width, height });
@@ -47,15 +49,17 @@ async function check(page) {
       assert(box.visible && box.height >= 44);
       assert(Math.abs(box.width / box.height - box.aspect) < 0.02, 'Tile fits poster');
     }
-    for (let column = 0; column < 3; column++) {
-      assert.equal(boxes[column].y, boxes[0].y);
-      assert.equal(boxes[column + 3].y, boxes[3].y);
-      assert.equal(boxes[column].x, boxes[column + 3].x);
+    for (const row of [boxes.slice(0, 3), boxes.slice(3)]) {
+      const last = row.at(-1);
+      assert(Math.abs(row[0].x + last.x + last.width - width) < 1, 'Row centered');
+      for (let i = 1; i < row.length; i++) {
+        assert.equal(row[i].y, row[0].y);
+        assert(row[i].x > row[i - 1].x + row[i - 1].width, 'Tiles do not overlap');
+      }
     }
     assert(boxes[3].y > boxes[0].y + boxes[0].height);
-    assert(Math.abs(boxes[3].x + boxes[5].x + boxes[5].width - width) < 1, 'Pinball row centered');
     await screenshot('demo-arcade-' + width);
-    console.log('Six tiles fit at', width, height);
+    console.log(tileCount, 'tiles fit at', width, height);
   }
   assert.deepEqual(loads, [], 'Game files load only on selection');
 
@@ -124,7 +128,7 @@ async function check(page) {
     await page.locator('.demo-games-back').click();
     await route(menu);
     assert.equal(await frame.count(), 0);
-    assert.equal(await tiles.count(), 6);
+    assert.equal(await tiles.count(), tileCount);
     console.log(title, 'passed start, fullscreen, frame rate, resume, launch, flippers, collapse, return');
   }
   assert.deepEqual(errors, []);

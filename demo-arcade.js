@@ -47,6 +47,13 @@ const games = [
     src: './games/the-atoms-family/',
     pinball: true,
   },
+  {
+    id: 'world-pup-soccer-1994',
+    title: 'World Pup Soccer 1994',
+    image: './assets/demo-arcade/world-pup-soccer-1994.png',
+    src: './games/world-pup-soccer-1994/',
+    pinball: true,
+  },
 ];
 
 const selectionPath = '/demo-arcade/view';

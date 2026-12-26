@@ -365,6 +365,21 @@ export const routes = {
     "demoExpanded": true,
     "title": "The Atoms Family Pinball"
   },
+  "/demo-arcade/view/world-pup-soccer-1994": {
+    "parent": "/demo-arcade/view",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "world-pup-soccer-1994",
+    "title": "World Pup Soccer 1994"
+  },
+  "/demo-arcade/view/world-pup-soccer-1994/fullscreen": {
+    "parent": "/demo-arcade/view/world-pup-soccer-1994",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "world-pup-soccer-1994",
+    "demoExpanded": true,
+    "title": "World Pup Soccer 1994"
+  },
   "/merch-shop": {
     "parent": "/",
     "index": 4,
