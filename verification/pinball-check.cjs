@@ -8,6 +8,7 @@ const base = (process.env.PREVIEW_URL || 'http://127.0.0.1:8771').replace(/\/$/,
 const output = process.env.VERIFICATION_OUTPUT;
 const menu = '/demo-arcade/view/';
 const tables = [
+  { id: 'family-dude', title: 'Family Dude Pinball', state: '__dude', players: 4 },
   { id: 'world-pup-soccer-1994', title: 'World Pup Soccer 1994', state: '__pup', players: 4 },
   { id: 'the-atoms-family', title: 'The Atoms Family Pinball', state: '__atoms', players: 4 },
   { id: 'america-park', title: 'America Park Pinball', state: '__ap', players: 4 },

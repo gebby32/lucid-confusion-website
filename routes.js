@@ -380,6 +380,21 @@ export const routes = {
     "demoExpanded": true,
     "title": "World Pup Soccer 1994"
   },
+  "/demo-arcade/view/family-dude": {
+    "parent": "/demo-arcade/view",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "family-dude",
+    "title": "Family Dude Pinball"
+  },
+  "/demo-arcade/view/family-dude/fullscreen": {
+    "parent": "/demo-arcade/view/family-dude",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "family-dude",
+    "demoExpanded": true,
+    "title": "Family Dude Pinball"
+  },
   "/merch-shop": {
     "parent": "/",
     "index": 4,

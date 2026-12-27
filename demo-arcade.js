@@ -54,6 +54,13 @@ const games = [
     src: './games/world-pup-soccer-1994/',
     pinball: true,
   },
+  {
+    id: 'family-dude',
+    title: 'Family Dude Pinball',
+    image: './assets/demo-arcade/family-dude.png',
+    src: './games/family-dude/',
+    pinball: true,
+  },
 ];
 
 const selectionPath = '/demo-arcade/view';
