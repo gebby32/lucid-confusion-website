@@ -43,7 +43,9 @@ async function check(page) {
     return {
       x: rect.x, y: rect.y, width: rect.width, height: rect.height,
       visible: rect.left >= panel.left && rect.right <= panel.right && rect.top >= panel.top && rect.bottom <= panel.bottom,
-      aspect: img.naturalWidth / img.naturalHeight,
+      fit: getComputedStyle(img).objectFit,
+      landscape: tile.classList.contains('landscape'),
+      originalIsWide: img.naturalWidth > img.naturalHeight,
     };
   }));
   for (const [width, height] of [[390, 844], [844, 390], [1440, 900]]) {
@@ -53,7 +55,10 @@ async function check(page) {
     assert(boxes.slice(0, 6).every(box => box.visible), 'Top two rows fit the monitor');
     for (const box of boxes) {
       assert(box.height >= 44);
-      assert(Math.abs(box.width / box.height - box.aspect) < 0.02, 'Tile fits poster');
+      assert(Math.abs(box.width - box.height) < 1, 'Each tile is square');
+      assert(Math.abs(box.width - boxes[0].width) < 1, 'All games have the same tile size');
+      assert.equal(box.fit, 'contain', 'The whole poster fits without distortion');
+      assert.equal(box.landscape, box.originalIsWide, 'Only landscape artwork needs a backdrop');
     }
     for (let start = 0; start < boxes.length; start += 3) {
       const row = boxes.slice(start, start + 3);
@@ -77,6 +82,10 @@ async function check(page) {
     console.log(tileCount, 'games in three columns, both pinball rows visible after scrolling at', width, height);
   }
   assert.deepEqual(loads, [], 'Game files load only on selection');
+  await page.getByRole('button', { name: 'Scroll to first games' }).click();
+  assert.equal(await grid.evaluate(el => el.scrollTop), 0);
+  await page.getByRole('button', { name: 'Scroll to more games' }).click();
+  assert((await measureTiles()).slice(3).every(box => box.visible));
 
   for (const { id, title, state, players } of tables) {
     const url = menu + id + '/';

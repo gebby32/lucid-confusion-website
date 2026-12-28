@@ -50,12 +50,63 @@ body { background: #10091a; color: #f7efff; font-family: Arial, sans-serif; }
   scrollbar-width: thin;
   scrollbar-color: #63f48d #12271e;
 }
-.demo-game-tile { position: relative; width: 100%; aspect-ratio: 4 / 3; min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 1px solid #6cff9a99; border-radius: clamp(2px, .6cqh, 6px); background: #09060f; color: #8dffca; box-shadow: inset 0 0 12px #000, 0 0 8px #39ff6a33; }
-.demo-game-tile:not(.pinball) { margin-bottom: var(--demo-gap); }
-.demo-game-tile.pinball { aspect-ratio: 1; }
+.demo-game-tile { position: relative; width: 100%; aspect-ratio: 1; min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 1px solid #6cff9a99; border-radius: clamp(2px, .6cqh, 6px); background: #09060f; color: #8dffca; box-shadow: inset 0 0 12px #000, 0 0 8px #39ff6a33; }
 button.demo-game-tile { cursor: pointer; }
 button.demo-game-tile:hover, button.demo-game-tile:focus-visible { border-color: #d58cff; box-shadow: inset 0 0 12px #000, 0 0 12px #b94dff99; }
-.demo-game-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.demo-game-tile:focus-visible { outline-offset: -2px; }
+.demo-game-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* Reflect a narrow strip of the poster into each gap without stretching the artwork. */
+.demo-game-tile.landscape::before, .demo-game-tile.landscape::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 2%;
+  background: var(--poster) center top / 100% auto no-repeat;
+  transform: scaleY(-9);
+  filter: blur(.55px);
+  pointer-events: none;
+}
+.demo-game-tile.landscape::before {
+  bottom: 100%;
+  transform-origin: bottom;
+  mask-image: linear-gradient(black, #0004);
+}
+.demo-game-tile.landscape::after {
+  top: 100%;
+  background-position: center bottom;
+  transform-origin: top;
+  mask-image: linear-gradient(#0004, black);
+}
+.demo-game-tile.landscape img {
+  z-index: 1;
+  mask-image: linear-gradient(transparent 12.5%, black 14.5%, black 85.5%, transparent 87.5%);
+}
+.demo-scroll {
+  position: absolute;
+  right: .8cqw;
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(20px, 5cqw, 44px);
+  height: clamp(44px, 13cqh, 68px);
+  display: grid;
+  place-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: #63f48d;
+  filter: drop-shadow(0 0 4px #39ff6a99);
+}
+.demo-scroll::before, .demo-scroll::after {
+  content: "";
+  width: clamp(7px, 1.6cqw, 14px);
+  aspect-ratio: 1;
+  border: solid currentColor;
+  border-width: 0 clamp(2px, .35cqw, 3px) clamp(2px, .35cqw, 3px) 0;
+  transform: translateY(-25%) rotate(45deg);
+}
+.demo-scroll.up { transform: translateY(-50%) rotate(180deg); }
+.demo-scroll:is(:hover, :focus-visible) { color: #e8caff; filter: drop-shadow(0 0 5px #bd58ff); }
 .demo-game-player { width: 100%; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #000; }
 .demo-game-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: clamp(2px, .5cqh, 5px) clamp(3px, .7cqw, 7px); background: #08040d; border-bottom: 1px solid #39ff6a55; }
 .demo-image-button { display: flex; align-items: center; flex: 0 1 clamp(88px, 23cqw, 190px); min-width: 0; min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }

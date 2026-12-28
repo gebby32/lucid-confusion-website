@@ -133,6 +133,13 @@ function showGameSelection() {
     if (game.pinball) tile.classList.add('pinball');
     tile.setAttribute('aria-label', `Play ${game.title}`);
     const image = document.createElement('img');
+    image.addEventListener('load', () => {
+      // Fill the space above and below the original 4:3 covers only.
+      if (image.naturalWidth * 3 === image.naturalHeight * 4) {
+        tile.classList.add('landscape');
+        tile.style.setProperty('--poster', `url("${image.src}")`);
+      }
+    }, { once: true });
     image.src = game.image;
     image.alt = game.title;
     image.draggable = false;
@@ -141,12 +148,27 @@ function showGameSelection() {
     grid.append(tile);
   }
 
-  panel.append(grid);
+  // Two rows fill the monitor exactly, even on devices that hide scrollbars.
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'demo-scroll';
+  const atEnd = () => grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 1;
+  const updateArrow = () => {
+    const up = atEnd();
+    more.classList.toggle('up', up);
+    more.setAttribute('aria-label', up ? 'Scroll to first games' : 'Scroll to more games');
+  };
+  grid.addEventListener('scroll', updateArrow);
+  more.addEventListener('click', () => {
+    grid.scrollTop = atEnd() ? 0 : grid.scrollHeight;
+  });
+  panel.append(grid, more);
   if (previousGame) grid.scrollTop = menuScrollTop;
   const selected = grid.children[games.indexOf(previousGame)] ?? grid.firstElementChild;
   selected.focus({ preventScroll: true });
   // The cabinet may have resized or the game may have opened from a direct link.
   selected.scrollIntoView({ block: 'nearest' });
+  updateArrow();
 }
 
 function launchGame(game) {
