@@ -20,6 +20,7 @@ for (const [index, title] of cabinets.entries()) {
       { id: 'the-atoms-family', title: 'The Atoms Family Pinball' },
       { id: 'world-pup-soccer-1994', title: 'World Pup Soccer 1994' },
       { id: 'family-dude', title: 'Family Dude Pinball' },
+      { id: 'first-action-hero', title: 'First Action Hero Pinball' },
     ]) {
       const destination = content + '/' + game.id;
       routes[destination] = { parent: content, index, view: 'crt', demoGame: game.id, title: game.title };

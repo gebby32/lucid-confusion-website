@@ -6,6 +6,7 @@ let resizeObserver;
 let activeGame;
 let activeFrame;
 let activeViewport;
+let menuScrollTop = 0;
 
 const games = [
   {
@@ -61,6 +62,13 @@ const games = [
     src: './games/family-dude/',
     pinball: true,
   },
+  {
+    id: 'first-action-hero',
+    title: 'First Action Hero Pinball',
+    image: './assets/demo-arcade/first-action-hero.png',
+    src: './games/first-action-hero/',
+    pinball: true,
+  },
 ];
 
 const selectionPath = '/demo-arcade/view';
@@ -111,9 +119,11 @@ function unloadGame() {
 }
 
 function showGameSelection() {
+  const previousGame = activeGame;
   unloadGame();
   const grid = document.createElement('div');
   grid.className = 'demo-game-grid';
+  grid.setAttribute('role', 'group');
   grid.setAttribute('aria-label', 'Choose a Demo Arcade game');
 
   for (const game of games) {
@@ -132,10 +142,15 @@ function showGameSelection() {
   }
 
   panel.append(grid);
-  grid.querySelector('button')?.focus({ preventScroll: true });
+  if (previousGame) grid.scrollTop = menuScrollTop;
+  const selected = grid.children[games.indexOf(previousGame)] ?? grid.firstElementChild;
+  selected.focus({ preventScroll: true });
+  // The cabinet may have resized or the game may have opened from a direct link.
+  selected.scrollIntoView({ block: 'nearest' });
 }
 
 function launchGame(game) {
+  menuScrollTop = panel.querySelector('.demo-game-grid')?.scrollTop ?? 0;
   unloadGame();
   activeGame = game;
   const player = document.createElement('div');

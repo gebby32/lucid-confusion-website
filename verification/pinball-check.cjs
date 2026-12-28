@@ -8,6 +8,7 @@ const base = (process.env.PREVIEW_URL || 'http://127.0.0.1:8771').replace(/\/$/,
 const output = process.env.VERIFICATION_OUTPUT;
 const menu = '/demo-arcade/view/';
 const tables = [
+  { id: 'first-action-hero', title: 'First Action Hero Pinball', state: '__table', players: 4 },
   { id: 'family-dude', title: 'Family Dude Pinball', state: '__dude', players: 4 },
   { id: 'world-pup-soccer-1994', title: 'World Pup Soccer 1994', state: '__pup', players: 4 },
   { id: 'the-atoms-family', title: 'The Atoms Family Pinball', state: '__atoms', players: 4 },
@@ -28,29 +29,35 @@ async function check(page) {
   const route = pathname => page.waitForFunction(p => location.pathname === p && document.documentElement.dataset.routing === 'ready', pathname);
   const screenshot = name => output && page.screenshot({ path: path.join(output, name + '.png') });
   const frame = page.locator('#demo-arcade-panel iframe');
+  const grid = page.locator('.demo-game-grid');
   const tiles = page.locator('button.demo-game-tile');
   await page.goto(base + menu);
   await route(menu);
   const tileCount = 3 + tables.length;
   assert.equal(await tiles.count(), tileCount);
   await tiles.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+  const measureTiles = () => tiles.evaluateAll(items => items.map(tile => {
+    const rect = tile.getBoundingClientRect();
+    const panel = tile.closest('#demo-arcade-panel').getBoundingClientRect();
+    const img = tile.querySelector('img');
+    return {
+      x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+      visible: rect.left >= panel.left && rect.right <= panel.right && rect.top >= panel.top && rect.bottom <= panel.bottom,
+      aspect: img.naturalWidth / img.naturalHeight,
+    };
+  }));
   for (const [width, height] of [[390, 844], [844, 390], [1440, 900]]) {
     await page.setViewportSize({ width, height });
-    const boxes = await tiles.evaluateAll(items => items.map(tile => {
-      const rect = tile.getBoundingClientRect();
-      const panel = tile.closest('#demo-arcade-panel').getBoundingClientRect();
-      const img = tile.querySelector('img');
-      return {
-        x: rect.x, y: rect.y, width: rect.width, height: rect.height,
-        visible: rect.left >= panel.left && rect.right <= panel.right && rect.top >= panel.top && rect.bottom <= panel.bottom,
-        aspect: img.naturalWidth / img.naturalHeight,
-      };
-    }));
+    await grid.evaluate(el => { el.scrollTop = 0; });
+    const boxes = await measureTiles();
+    assert(boxes.slice(0, 6).every(box => box.visible), 'Top two rows fit the monitor');
     for (const box of boxes) {
-      assert(box.visible && box.height >= 44);
+      assert(box.height >= 44);
       assert(Math.abs(box.width / box.height - box.aspect) < 0.02, 'Tile fits poster');
     }
-    for (const row of [boxes.slice(0, 3), boxes.slice(3)]) {
+    for (let start = 0; start < boxes.length; start += 3) {
+      const row = boxes.slice(start, start + 3);
+      if (start) assert(row[0].y > boxes[start - 1].y + boxes[start - 1].height);
       const last = row.at(-1);
       assert(Math.abs(row[0].x + last.x + last.width - width) < 1, 'Row centered');
       for (let i = 1; i < row.length; i++) {
@@ -58,9 +65,16 @@ async function check(page) {
         assert(row[i].x > row[i - 1].x + row[i - 1].width, 'Tiles do not overlap');
       }
     }
-    assert(boxes[3].y > boxes[0].y + boxes[0].height);
     await screenshot('demo-arcade-' + width);
-    console.log(tileCount, 'tiles fit at', width, height);
+    const cabinet = await grid.boundingBox();
+    await grid.hover();
+    await page.mouse.wheel(0, height * 2);
+    await page.waitForFunction(el => el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1,
+      await grid.elementHandle(), { timeout: 5000 });
+    assert.deepEqual(await grid.boundingBox(), cabinet, 'Scrolling stays inside the monitor');
+    assert((await measureTiles()).slice(3).every(box => box.visible), 'Both pinball rows fit after scrolling');
+    await screenshot('demo-pinball-' + width);
+    console.log(tileCount, 'games in three columns, both pinball rows visible after scrolling at', width, height);
   }
   assert.deepEqual(loads, [], 'Game files load only on selection');
 
@@ -71,7 +85,9 @@ async function check(page) {
       assert.equal(response.status(), 200);
       assert.match(await response.text(), /route-bootstrap\.js/);
     }
-    await page.getByRole('button', { name: 'Play ' + title, exact: true }).click();
+    const tile = page.getByRole('button', { name: 'Play ' + title, exact: true });
+    const before = await grid.evaluate(el => el.scrollTop);
+    await tile.click();
     await route(url);
     const game = await (await frame.elementHandle()).contentFrame();
     await game.waitForURL(base + '/games/' + id + '/');
@@ -103,6 +119,9 @@ async function check(page) {
     await fps.selectOption(original);
     await game.getByRole('button', { name: 'Resume' }).click();
     await fps.waitFor({ state: 'hidden' });
+    // Some tables enter play before the first ball is served to the plunger.
+    await game.waitForFunction(key => window[key].world.balls.some(ball =>
+      !ball.held && ball.y < 150 && Math.abs(ball.vy) < 10), state, { timeout: 10000 });
     await page.keyboard.down('Space');
     await game.waitForFunction(key => window[key].world.plunger.pull > 0.6, state, { timeout: 10000 });
     await page.keyboard.up('Space');
@@ -130,6 +149,8 @@ async function check(page) {
     await route(menu);
     assert.equal(await frame.count(), 0);
     assert.equal(await tiles.count(), tileCount);
+    assert(await tile.evaluate(el => document.activeElement === el), 'Focus returns to the selected game');
+    assert(Math.abs(await grid.evaluate(el => el.scrollTop) - before) <= 1, 'Menu keeps its scroll position');
     console.log(title, 'passed start, fullscreen, frame rate, resume, launch, flippers, collapse, return');
   }
   assert.deepEqual(errors, []);

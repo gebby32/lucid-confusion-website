@@ -395,6 +395,21 @@ export const routes = {
     "demoExpanded": true,
     "title": "Family Dude Pinball"
   },
+  "/demo-arcade/view/first-action-hero": {
+    "parent": "/demo-arcade/view",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "first-action-hero",
+    "title": "First Action Hero Pinball"
+  },
+  "/demo-arcade/view/first-action-hero/fullscreen": {
+    "parent": "/demo-arcade/view/first-action-hero",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "first-action-hero",
+    "demoExpanded": true,
+    "title": "First Action Hero Pinball"
+  },
   "/merch-shop": {
     "parent": "/",
     "index": 4,
