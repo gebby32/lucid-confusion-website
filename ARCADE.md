@@ -4,8 +4,8 @@ Static, locally bundled Three.js 0.183.2 homepage; no build step or external CDN
 
 ## Files and tuning
 
-- `index.html`: accessible homepage, controls, supplied banner and construction character, legal links.
-- `style.css`: stationary background and responsive placement. `--banner-glow` adjusts the added green glow; set `--show-construction: none` to hide the sloth.
+- `index.html` contains the accessible homepage, controls, banner and legal links.
+- `style.css` controls the background and responsive layout. Adjust `--banner-glow` to change the green glow around the banner.
 - `arcade.js`: nine destinations (currently `href: null`, showing Coming soon), loader, normalization, camera, carousel and pointer/keyboard controls. Set actual section URLs in the `cabinets` array when ready.
 - `assets/arcade/`: byte-identical copies of the three supplied PNGs and nine GLBs, organized for hosting. Original source folders are untouched.
 - `assets/vendor/three/`: local Three.js runtime, GLTFLoader, required utilities and MIT license copied from the existing model project. No npm install is needed to run the website.

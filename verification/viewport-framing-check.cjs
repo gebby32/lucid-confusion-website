@@ -14,7 +14,6 @@ async function measure(page) {
   }});
   return {top:top/innerHeight,bottom:bottom/innerHeight,left:left/innerWidth,right:right/innerWidth,
    brand:document.querySelector('.brand').getBoundingClientRect().width/innerHeight,
-   decoration:document.querySelector('.construction').getBoundingClientRect().width/innerHeight,
    scrollY,overflow:document.documentElement.scrollHeight-innerHeight};
  });
 }
@@ -32,6 +31,7 @@ function fits(b) {
   for(const density of [1,1.25,1.5]) {
    const page=await browser.newPage({viewport:{width:1920/density,height:900/density},deviceScaleFactor:density});
    await page.goto(base+'?debug=1');await ready(page);
+   assert.equal(await page.locator('.construction, img[alt="Website under construction"]').count(), 0);
    const root=await measure(page);
    if(!baseline)baseline=root;
    for(const key of Object.keys(root))assert(Math.abs(root[key]-baseline[key])<.0001,`${key} differs at ${density}x display scale`);
