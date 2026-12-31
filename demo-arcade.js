@@ -69,6 +69,13 @@ const games = [
     src: './games/first-action-hero/',
     pinball: true,
   },
+  {
+    id: 'sloth-busters',
+    title: 'Sloth Busters Pinball',
+    image: './assets/demo-arcade/sloth-busters.png',
+    src: './games/sloth-busters/',
+    pinball: true,
+  },
 ];
 
 const selectionPath = '/demo-arcade/view';

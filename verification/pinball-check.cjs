@@ -8,6 +8,7 @@ const base = (process.env.PREVIEW_URL || 'http://127.0.0.1:8771').replace(/\/$/,
 const output = process.env.VERIFICATION_OUTPUT;
 const menu = '/demo-arcade/view/';
 const tables = [
+  { id: 'sloth-busters', title: 'Sloth Busters Pinball', state: '__table', players: 4 },
   { id: 'first-action-hero', title: 'First Action Hero Pinball', state: '__table', players: 4 },
   { id: 'family-dude', title: 'Family Dude Pinball', state: '__dude', players: 4 },
   { id: 'world-pup-soccer-1994', title: 'World Pup Soccer 1994', state: '__pup', players: 4 },
@@ -34,6 +35,7 @@ async function check(page) {
   await page.goto(base + menu);
   await route(menu);
   const tileCount = 3 + tables.length;
+  const lastTwoRowsStart = Math.max(0, Math.ceil(tileCount / 3) - 2) * 3;
   assert.equal(await tiles.count(), tileCount);
   await tiles.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
   const measureTiles = () => tiles.evaluateAll(items => items.map(tile => {
@@ -77,15 +79,15 @@ async function check(page) {
     await page.waitForFunction(el => el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1,
       await grid.elementHandle(), { timeout: 5000 });
     assert.deepEqual(await grid.boundingBox(), cabinet, 'Scrolling stays inside the monitor');
-    assert((await measureTiles()).slice(3).every(box => box.visible), 'Both pinball rows fit after scrolling');
+    assert((await measureTiles()).slice(lastTwoRowsStart).every(box => box.visible), 'Last two rows fit after scrolling');
     await screenshot('demo-pinball-' + width);
-    console.log(tileCount, 'games in three columns, both pinball rows visible after scrolling at', width, height);
+    console.log(tileCount, 'games in three columns, last two rows visible after scrolling at', width, height);
   }
   assert.deepEqual(loads, [], 'Game files load only on selection');
   await page.getByRole('button', { name: 'Scroll to first games' }).click();
   assert.equal(await grid.evaluate(el => el.scrollTop), 0);
   await page.getByRole('button', { name: 'Scroll to more games' }).click();
-  assert((await measureTiles()).slice(3).every(box => box.visible));
+  assert((await measureTiles()).slice(lastTwoRowsStart).every(box => box.visible), 'Arrow reaches the last two rows');
 
   for (const { id, title, state, players } of tables) {
     const url = menu + id + '/';
@@ -95,6 +97,7 @@ async function check(page) {
       assert.match(await response.text(), /route-bootstrap\.js/);
     }
     const tile = page.getByRole('button', { name: 'Play ' + title, exact: true });
+    await tile.scrollIntoViewIfNeeded();
     const before = await grid.evaluate(el => el.scrollTop);
     await tile.click();
     await route(url);

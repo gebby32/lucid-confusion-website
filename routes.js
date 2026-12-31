@@ -410,6 +410,21 @@ export const routes = {
     "demoExpanded": true,
     "title": "First Action Hero Pinball"
   },
+  "/demo-arcade/view/sloth-busters": {
+    "parent": "/demo-arcade/view",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "sloth-busters",
+    "title": "Sloth Busters Pinball"
+  },
+  "/demo-arcade/view/sloth-busters/fullscreen": {
+    "parent": "/demo-arcade/view/sloth-busters",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "sloth-busters",
+    "demoExpanded": true,
+    "title": "Sloth Busters Pinball"
+  },
   "/merch-shop": {
     "parent": "/",
     "index": 4,
