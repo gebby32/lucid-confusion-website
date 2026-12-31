@@ -19,8 +19,8 @@ const ready = page => page.waitForFunction(()=>window.arcadeDebug&&document.docu
      const p=new T.Vector3().setFromMatrixPosition(m.matrixWorld).project(d.camera);return r.y+(1-p.y)*r.height/2;
     });};
     window.observeMotion=direction=>{
-     window.motionReport={errors:[],frames:0,maxStep:0};let previous=feet();window.sampling=true;
-     const tick=()=>{if(!sampling)return;const report=motionReport;
+     window.motionReport={errors:[],frames:0,maxStep:0};let previous=feet();
+     const tick=()=>{const report=motionReport;
       if(d.camera.position.toArray().some((n,i)=>Math.abs(n-camera[i])>1e-10))report.errors.push('Viewpoint moved');
       if(d.camera.quaternion.toArray().some((n,i)=>Math.abs(n-rotation[i])>1e-10))report.errors.push('Viewpoint tilted');
       if(d.ring.position.y!==0||d.ring.rotation.x!==0||d.ring.rotation.z!==0)report.errors.push('Floor tilted or lifted');
@@ -30,8 +30,8 @@ const ready = page => page.waitForFunction(()=>window.arcadeDebug&&document.docu
       const current=feet();
       if(current.some((n,i)=>(n-previous[i])*direction<-.1))report.errors.push(`Ground contact reversed on screen: ${Math.min(...current.map((n,i)=>(n-previous[i])*direction))}px; view ${d.state.view}; moving ${d.state.zoomTransition}`);
       report.maxStep=Math.max(report.maxStep,...current.map((n,i)=>Math.abs(n-previous[i])));
-      previous=current;report.frames++;requestAnimationFrame(tick);
-     };requestAnimationFrame(tick);
+      previous=current;report.frames++;window.sampleFrame=requestAnimationFrame(tick);
+     };window.sampleFrame=requestAnimationFrame(tick);
     };
    });
    if(output)await page.screenshot({path:`${output}/locked-${viewport.width}-rest.png`});
@@ -40,7 +40,8 @@ const ready = page => page.waitForFunction(()=>window.arcadeDebug&&document.docu
     if(control==='#arcade')await page.locator(control).press('Enter');else await page.locator(control).click();
     if(output)for(const n of [1,2,3]){await page.waitForTimeout(350);await page.screenshot({path:`${output}/locked-${viewport.width}-${name}-${n}.png`});}
     await ready(page);await page.waitForTimeout(80);
-    const report=await page.evaluate(()=>{sampling=false;return motionReport;});
+    // Stop this direction before the next sampler begins, even within the same browser frame.
+    const report=await page.evaluate(()=>{cancelAnimationFrame(window.sampleFrame);return motionReport;});
     assert.deepEqual([...new Set(report.errors)],[],`${viewport.width} ${name}`);
     assert(report.frames>10);console.log(`${viewport.width} ${name}: fixed viewpoint, level floor, shared proportions, monotonic contact; ${report.frames} frames`);
     if(output)await page.screenshot({path:`${output}/locked-${viewport.width}-${name}-end.png`});

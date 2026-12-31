@@ -1,6 +1,7 @@
 import { navigate, routeBack, startRouter } from './router.js';
 import * as THREE from 'three';
 import { GLTFLoader } from './assets/vendor/three/loaders/GLTFLoader.js';
+import { createCabinetLoader } from './assets/arcade/walnut-cabinets.js';
 import { CabinetScreen } from './assets/arcade/screen-controller.js';
 import { typePreviewText } from './assets/arcade/preview-text.js';
 import { cabinetFraming } from './assets/arcade/cabinet-framing.js';
@@ -25,7 +26,7 @@ const cabinets = [
   { id: 'coming-soon', name: 'Coming Soon', href: null, frame: './assets/arcade/art/3 Coming Soon.png' },
   { id: 'contact-us', name: 'Contact Us', href: null },
 ];
-// Visual tuning lives here. Original geometry, materials and files are preserved.
+// Visual tuning lives here. Cabinet finishes are applied in memory.
 const settings = { radius: 2.25, cabinetHeight: 1.8, fov: 36, cameraDistance: 9.6, cameraElevation: 0.29 };
 const stage = document.querySelector('#arcade');
 const loading = document.querySelector('#loading');
@@ -732,17 +733,14 @@ async function initialize() {
     loading.hidden = false;
     loading.textContent = '3D display paused. Reload this page to reopen the arcade.';
   });
-  const loader = new GLTFLoader();
+  const loadCabinet = createCabinetLoader(new GLTFLoader());
   let loaded = 0;
   const failed = [];
-  // The initial front machine first, its neighbors next; sequential loads cap memory spikes.
+  // Mount the front machine first, then its neighbors. Clean shells are shared.
   for (const index of [2, 1, 3, 0, 4, 8, 5, 7, 6]) {
     const cabinet = cabinets[index];
     try {
-      const gltf = await loader.loadAsync(`./assets/arcade/models/${cabinet.id}.glb`);
-      const model = gltf.scene;
-      model.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(model);
+      const { model, box } = await loadCabinet(cabinet.id);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
       const scale = settings.cabinetHeight / size.y;
