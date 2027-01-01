@@ -8,6 +8,7 @@ const base = (process.env.PREVIEW_URL || 'http://127.0.0.1:8771').replace(/\/$/,
 const output = process.env.VERIFICATION_OUTPUT;
 const menu = '/demo-arcade/view/';
 const tables = [
+  { id: 'future-trauma', title: 'Future Trauma Pinball', state: '__table', players: 4, instantLaunch: true },
   { id: 'sloth-busters', title: 'Sloth Busters Pinball', state: '__table', players: 4 },
   { id: 'first-action-hero', title: 'First Action Hero Pinball', state: '__table', players: 4 },
   { id: 'family-dude', title: 'Family Dude Pinball', state: '__dude', players: 4 },
@@ -89,7 +90,7 @@ async function check(page) {
   await page.getByRole('button', { name: 'Scroll to more games' }).click();
   assert((await measureTiles()).slice(lastTwoRowsStart).every(box => box.visible), 'Arrow reaches the last two rows');
 
-  for (const { id, title, state, players } of tables) {
+  for (const { id, title, state, players, instantLaunch } of tables) {
     const url = menu + id + '/';
     for (const entry of [url, url + 'fullscreen/']) {
       const response = await page.request.get(base + entry);
@@ -134,10 +135,20 @@ async function check(page) {
     // Some tables enter play before the first ball is served to the plunger.
     await game.waitForFunction(key => window[key].world.balls.some(ball =>
       !ball.held && ball.y < 150 && Math.abs(ball.vy) < 10), state, { timeout: 10000 });
-    await page.keyboard.down('Space');
-    await game.waitForFunction(key => window[key].world.plunger.pull > 0.6, state, { timeout: 10000 });
-    await page.keyboard.up('Space');
-    await game.waitForFunction(key => window[key].world.balls.some(ball => !ball.held && ball.y > 300), state, { timeout: 10000 });
+    const waitForLaunch = () => game.waitForFunction(key =>
+      window[key].world.balls.some(ball => !ball.held && ball.y > 300), state, { timeout: 10000 });
+    if (instantLaunch) {
+      // After a pause the launch button must rearm before it can fire on keydown.
+      await game.waitForFunction(key => !window[key].game.rod, state, { timeout: 10000 });
+      await page.keyboard.down('Space');
+      await waitForLaunch();
+      await page.keyboard.up('Space');
+    } else {
+      await page.keyboard.down('Space');
+      await game.waitForFunction(key => window[key].world.plunger.pull > 0.6, state, { timeout: 10000 });
+      await page.keyboard.up('Space');
+      await waitForLaunch();
+    }
     for (const [index, key] of ['ArrowLeft', 'ArrowRight'].entries()) {
       // The physics loop consumes queued inputs and holds short presses for at least 25 ms.
       const waitForFlipper = on => game.waitForFunction(

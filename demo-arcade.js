@@ -76,6 +76,13 @@ const games = [
     src: './games/sloth-busters/',
     pinball: true,
   },
+  {
+    id: 'future-trauma',
+    title: 'Future Trauma Pinball',
+    image: './assets/demo-arcade/future-trauma.png',
+    src: './games/future-trauma/',
+    pinball: true,
+  },
 ];
 
 const selectionPath = '/demo-arcade/view';

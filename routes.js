@@ -425,6 +425,21 @@ export const routes = {
     "demoExpanded": true,
     "title": "Sloth Busters Pinball"
   },
+  "/demo-arcade/view/future-trauma": {
+    "parent": "/demo-arcade/view",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "future-trauma",
+    "title": "Future Trauma Pinball"
+  },
+  "/demo-arcade/view/future-trauma/fullscreen": {
+    "parent": "/demo-arcade/view/future-trauma",
+    "index": 3,
+    "view": "crt",
+    "demoGame": "future-trauma",
+    "demoExpanded": true,
+    "title": "Future Trauma Pinball"
+  },
   "/merch-shop": {
     "parent": "/",
     "index": 4,

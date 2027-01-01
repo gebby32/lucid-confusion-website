@@ -52,6 +52,9 @@ body { background: #10091a; color: #f7efff; font-family: Arial, sans-serif; }
 }
 .demo-game-tile { position: relative; width: 100%; aspect-ratio: 1; min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 1px solid #6cff9a99; border-radius: clamp(2px, .6cqh, 6px); background: #09060f; color: #8dffca; box-shadow: inset 0 0 12px #000, 0 0 8px #39ff6a33; }
 .demo-game-tile:last-child:nth-child(3n + 1) { grid-column: 2; }
+/* Center a final pair by shifting both tiles half a column, including the gap. */
+.demo-game-tile:nth-child(3n + 1):nth-last-child(2),
+.demo-game-tile:nth-child(3n + 2):last-child { inset-inline-start: calc((100% + var(--demo-gap)) / 2); }
 button.demo-game-tile { cursor: pointer; }
 button.demo-game-tile:hover, button.demo-game-tile:focus-visible { border-color: #d58cff; box-shadow: inset 0 0 12px #000, 0 0 12px #b94dff99; }
 .demo-game-tile:focus-visible { outline-offset: -2px; }
